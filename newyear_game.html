@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новогодний переполох — Весёлая головоломка</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .snow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .snowflake {
+            position: absolute;
+            color: white;
+            font-size: 20px;
+            opacity: 0.7;
+            animation: fall 10s linear infinite;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh); }
+        }
+
+        h1 {
+            font-size: 2.8em;
+            color: #ffcc00;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin: 20px 0 10px;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #cccccc;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .instructions {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 800px;
+            border-left: 5px solid #ffcc00;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .instructions h3 {
+            color: #ffcc00;
+            margin-top: 0;
+        }
+
+        .puzzle-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 1000px;
+            margin: 20px auto;
+        }
+
+        .puzzle-card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .puzzle-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .scrambled {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffcc00;
+            text-align: center;
+            margin: 10px 0;
+            letter-spacing: 3px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #444;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #ffcc00;
+        }
+
+        .hint {
+            font-size: 0.9em;
+            color: #aaaaaa;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        button {
+            background: #ffcc00;
+            color: #000;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px auto;
+            display: block;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        button:hover {
+            background: #ffd700;
+            transform: scale(1.05);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            display: none;
+        }
+
+        .success {
+            background: rgba(0,255,0,0.2);
+            color: #00ff00;
+            border: 2px solid #00ff00;
+        }
+
+        .failure {
+            background: rgba(255,0,0,0.2);
+            color: #ff0000;
+            border: 2px solid #ff0000;
+        }
+
+        .tree {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 2em;
+            color: #00cc00;
+        }
+
+        /* Стили для красивого уведомления о завершении */
+        .completion-notice {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+            animation: fadeIn 0.5s ease;
+            border: 3px solid #ffcc00;
+            box-shadow: 0 0 30px rgba(255, 204, 0, 0.5);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .completion-notice h3 {
+            color: #ffcc00;
+            margin-top: 0;
+            font-size: 1.8em;
+        }
+
+        .completion-notice p {
+            margin: 15px 0;
+            font-size: 1.1em;
+            line-height: 1.4;
+        }
+
+        .completion-notice button {
+            margin-top: 15px;
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        .completion-notice button:hover {
+            background: #45a049;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* Затемнение фона */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .puzzle-grid {
+                grid-template-columns: 1fr;
+            }
+            h1 { font-size: 2.2em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="tree">🎄</div>
+
+    <div class="snow" id="snow"></div>
+    
+    <!-- Затемнение фона -->
+    <div class="overlay" id="overlay"></div>
+    
+    <!-- Красивое уведомление о завершении -->
+    <div class="completion-notice" id="completionNotice">
+        <h3>🎉 Поздравляем!</h3>
+        <p>Вы успешно разгадали все новогодние слова!</p>
+        <p>Прогресс обновлен в основном квесте.</p>
+        <button onclick="closeCompletionNotice()">Продолжить игру</button>
+        <button onclick="returnToMainQuest()" style="background: #2196F3;">Вернуться в квест</button>
+    </div>
+
+    <h1>Новогодний переполох</h1>
+    <div class="subtitle">Весёлая игра-головоломка для детей и взрослых</div>
+
+    <div class="instructions">
+        <h3>Как играть:</h3>
+        <p>Перед вами новогодние слова, но буквы в них перепутались! Попробуйте отгадать каждое слово и впишите правильный ответ в поле рядом. Когда отгадаете все слова, нажмите кнопку "Проверить ответы".</p>
+    </div>
+
+    <div class="puzzle-grid" id="puzzleGrid">
+        <!-- Сюда будут добавлены карточки -->
+    </div>
+
+    <button id="checkBtn">Проверить ответы</button>
+    <div class="result" id="result"></div>
+
+    <script>
+        // Исходный список ПРАВИЛЬНЫХ новогодних слов
+        const originalWords = [
+            "ВЬЮГА",
+            "СНЕГ",
+            "ЗИМА",
+            "ЁЛКА",
+            "ШИШКИ",
+            "НАРЯД"
+        ];
+
+        // Создаем массив с подсказками для каждого слова
+        const hints = [
+            "Зимняя погода с ветром",
+            "Белый и холодный",
+            "Самое холодное время года",
+            "Новогоднее дерево",
+            "Растут на ёлках",
+            "Украшение для ёлки"
+        ];
+
+        // Функция перемешивания букв в слове
+        function shuffleWord(word) {
+            let letters = word.split('');
+            for (let i = letters.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [letters[i], letters[j]] = [letters[j], letters[i]];
+            }
+            return letters.join('');
+        }
+
+        // Генерация пар: [перепутанное, правильное, подсказка]
+        const puzzles = originalWords.map((word, index) => [shuffleWord(word), word, hints[index]]);
+
+        // Создание карточек
+        function createPuzzleCards() {
+            const grid = document.getElementById('puzzleGrid');
+            grid.innerHTML = ''; // очистка на случай перезапуска
+            puzzles.forEach((puzzle, index) => {
+                const card = document.createElement('div');
+                card.className = 'puzzle-card';
+
+                const scrambled = document.createElement('div');
+                scrambled.className = 'scrambled';
+                scrambled.textContent = puzzle[0];
+
+                const inputGroup = document.createElement('div');
+                inputGroup.className = 'input-group';
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.placeholder = 'Напиши слово здесь...';
+                input.id = `answer-${index}`;
+                input.autocorrect = 'off';
+                input.autocapitalize = 'off';
+
+                const hint = document.createElement('div');
+                hint.className = 'hint';
+                hint.textContent = puzzle[2]; // Используем подсказку
+
+                inputGroup.appendChild(input);
+                inputGroup.appendChild(hint);
+
+                card.appendChild(scrambled);
+                card.appendChild(inputGroup);
+
+                grid.appendChild(card);
+            });
+        }
+
+        // Функция для нормализации буквы Ё
+        function normalizeLetter(letter) {
+            // Приводим Ё к Е для сравнения
+            return letter === 'Ё' ? 'Е' : letter;
+        }
+
+        // Функция для сравнения слов с учетом Ё
+        function compareWords(userWord, correctWord) {
+            if (userWord.length !== correctWord.length) return false;
+            
+            for (let i = 0; i < userWord.length; i++) {
+                const userLetter = normalizeLetter(userWord[i]);
+                const correctLetter = normalizeLetter(correctWord[i]);
+                if (userLetter !== correctLetter) return false;
+            }
+            return true;
+        }
+
+        // Функция для закрытия уведомления о завершении
+        function closeCompletionNotice() {
+            document.getElementById('completionNotice').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        // Функция для возврата в основной квест
+        function returnToMainQuest() {
+            closeCompletionNotice();
+            if (window.parent !== window) {
+                window.parent.postMessage({ type: 'closeGame' }, '*');
+            }
+        }
+
+        // Показ красивого уведомления о завершении
+        function showCompletionNotice() {
+            document.getElementById('completionNotice').style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+        }
+
+        // Проверка ответов
+        function checkAnswers() {
+            const resultDiv = document.getElementById('result');
+            let correctCount = 0;
+
+            puzzles.forEach((puzzle, index) => {
+                const input = document.getElementById(`answer-${index}`);
+                const userAnswer = input.value.trim().toUpperCase().replace(/Ё/g, 'Е');
+                const correctAnswer = puzzle[1].replace(/Ё/g, 'Е');
+
+                if (compareWords(userAnswer, correctAnswer)) {
+                    correctCount++;
+                    input.style.borderColor = '#00ff00';
+                    input.style.background = 'rgba(0, 255, 0, 0.1)';
+                } else {
+                    input.style.borderColor = '#ff0000';
+                    input.style.background = 'rgba(255, 0, 0, 0.1)';
+                }
+            });
+
+            // Отправляем прогресс в зависимости от результатов
+            const progressPercent = Math.round((correctCount / puzzles.length) * 100);
+            
+            if (correctCount === puzzles.length) {
+                resultDiv.textContent = '🎉 Ура! Все слова отгаданы правильно!';
+                resultDiv.className = 'result success';
+                resultDiv.style.display = 'block';
+                
+                // Отправляем 100% прогресса при полном успехе
+                completeNewYearGame();
+                
+                // Показываем красивое уведомление через 1 секунду
+                setTimeout(showCompletionNotice, 1000);
+            } else {
+                resultDiv.textContent = `❌ Ты отгадал ${correctCount} из ${puzzles.length} слов. Попробуй ещё раз!`;
+                resultDiv.className = 'result failure';
+                resultDiv.style.display = 'block';
+                
+                // Отправляем частичный прогресс
+                updateProgress(progressPercent);
+                
+                // Скрываем результат через 3 секунды
+                setTimeout(() => {
+                    resultDiv.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // Создание снежинок
+        function createSnowflakes() {
+            const snow = document.getElementById('snow');
+            for (let i = 0; i < 50; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.textContent = '❄';
+                flake.style.left = `${Math.random() * 100}%`;
+                flake.style.animationDuration = `${Math.random() * 5 + 5}s`;
+                flake.style.animationDelay = `${Math.random() * 5}s`;
+                snow.appendChild(flake);
+            }
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            createPuzzleCards();
+            createSnowflakes();
+            document.getElementById('checkBtn').addEventListener('click', checkAnswers);
+            
+            // Отправляем 50% прогресса при начале игры
+            startNewYearGame();
+        });
+    </script>
+    
+    <script>
+        // Код для отправки прогресса в родительское окно
+        function sendProgressToParent(progress) {
+            try {
+                // Если игра открыта в iframe
+                if (window.parent !== window) {
+                    window.parent.postMessage({
+                        type: 'gameProgress',
+                        game: 'newyear',
+                        progress: progress,
+                        completed: progress === 100
+                    }, '*');
+                    console.log('Прогресс отправлен родителю:', progress + '%');
+                }
+                
+                // Сохраняем в localStorage
+                localStorage.setItem('newyear_game_progress', progress);
+                
+                console.log('Прогресс сохранен:', progress + '%');
+            } catch (error) {
+                console.error('Ошибка отправки прогресса:', error);
+            }
+        }
+
+        // Функция при завершении игры (100% прогресса)
+        function completeNewYearGame() {
+            console.log('Игра завершена, отправляем 100% прогресса');
+            sendProgressToParent(100);
+        }
+
+        // Функция при начале игры (50% прогресса)
+        function startNewYearGame() {
+            console.log('Игра начата, отправляем 50% прогресса');
+            sendProgressToParent(50);
+        }
+
+        // Функция для обновления прогресса во время игры
+        function updateProgress(percent) {
+            console.log('Обновление прогресса:', percent + '%');
+            sendProgressToParent(percent);
+        }
+
+        // Автоматическая отправка прогресса при закрытии страницы
+        window.addEventListener('beforeunload', function() {
+            const savedProgress = localStorage.getItem('newyear_game_progress') || 0;
+            if (parseInt(savedProgress) < 100) {
+                sendProgressToParent(parseInt(savedProgress));
+            }
+        });
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedProgress = localStorage.getItem('newyear_game_progress');
+            if (savedProgress) {
+                console.log('Восстановлен прогресс:', savedProgress + '%');
+            }
+            
+            sendProgressToParent(0);
+        });
+    </script>
+</body>
+</html>

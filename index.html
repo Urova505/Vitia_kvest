@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новая история Вити Перестукина - Квест</title>
+    <style>
+        /* БАЗОВЫЕ СТИЛИ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: #f0f8ff;
+            color: #061689;
+            height: 100vh;
+            padding: 20px;
+            overflow: hidden !important; /* Жесткая блокировка скролла */
+            position: fixed; /* Фиксируем body */
+            width: 100%;
+        }
+
+        html {
+            overflow: hidden !important;
+            height: 100%;
+        }
+
+        /* КОНТЕЙНЕР */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+            height: calc(100vh - 40px);
+            overflow: hidden;
+        }
+
+        /* ЗАГОЛОВОК */
+        .header {
+            grid-column: 1 / -1;
+            background: #061689;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            color: #ffd700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        /* ЛЕВАЯ ПАНЕЛЬ */
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #061689;
+        }
+
+        .tasks-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            color: #061689;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ffd700;
+        }
+
+        /* КНОПКИ ЗАДАНИЙ */
+        .task-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .task-btn {
+            padding: 16px;
+            background: white;
+            border: 2px solid #061689;
+            border-radius: 8px;
+            color: #061689;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .task-btn:hover:not(:disabled) {
+            background: #061689;
+            color: white;
+        }
+
+        .task-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .task-btn.completed {
+            background: #e8f5e8;
+            border-color: #4CAF50;
+            color: #2e7d32;
+        }
+
+        .task-btn.completed:hover {
+            background: #d4edda;
+        }
+
+        .exit-btn {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .exit-btn:hover:not(:disabled) {
+            background: #c82333;
+            border-color: #c82333;
+        }
+
+        /* ПРОГРЕСС */
+        .progress-card {
+            height: fit-content;
+        }
+
+        .progress-item {
+            margin-bottom: 15px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .progress-label {
+            font-weight: bold;
+            color: #061689;
+        }
+
+        .progress-percent {
+            font-weight: bold;
+            color: #061689;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #e0e7ff;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #061689, #1e3a8a);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: #666;
+            text-align: right;
+            margin-top: 3px;
+        }
+
+        /* ИГРОВАЯ ОБЛАСТЬ - КЛЮЧЕВОЙ ЭЛЕМЕНТ */
+        .game-container {
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #061689;
+            position: relative;
+            height: 100%;
+            overflow: hidden !important; /* Очень важно! */
+        }
+
+        .main-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* IFRAME - ПОЛНАЯ БЛОКИРОВКА СКРОЛЛА */
+        .game-iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: none;
+            background: white;
+            overflow: hidden !important;
+        }
+
+        .game-iframe.active {
+            display: block;
+        }
+
+        /* Блокируем все возможные скроллы в iframe */
+        .game-iframe::-webkit-scrollbar {
+            display: none !important;
+        }
+
+        .game-iframe {
+            -ms-overflow-style: none !important;
+            scrollbar-width: none !important;
+        }
+
+        /* ОБЛАСТЬ ДЛЯ ТЕЛЕФОНА */
+        .game-area {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: white;
+            display: none;
+            flex-direction: column;
+            overflow: hidden !important;
+        }
+
+        .game-area.active {
+            display: flex;
+        }
+
+        /* КНОПКА НАЗАД */
+        .back-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: #061689;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            z-index: 1000;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .back-btn:hover {
+            background: #0d3cb8;
+        }
+
+        /* ТЕЛЕФОННАЯ ИГРА */
+        .phone-game {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .phone-screen {
+            width: 250px;
+            height: 500px;
+            background: #000;
+            border-radius: 25px;
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 4px solid #333;
+        }
+
+        .phone-content {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #061689, #1e3a8a);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            gap: 20px;
+            font-size: 1.2rem;
+        }
+
+        .phone-result {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #e0e7ff;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .phone-result.show {
+            display: block;
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .control-btn {
+            padding: 15px 35px;
+            background: #061689;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .control-btn:hover {
+            background: #0d3cb8;
+            transform: translateY(-2px);
+        }
+
+        /* МОДАЛЬНОЕ ОКНО КОНЦОВКИ */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .ending-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            width: 100%;
+        }
+
+        .ending-image {
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 4/3;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 5px solid #061689;
+            box-shadow: 0 20px 40px rgba(6, 22, 137, 0.4);
+            background: #f8f9ff;
+        }
+
+        .ending-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+        }
+
+        .ending-title {
+            color: #061689;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .ending-text {
+            color: #333;
+            font-size: 1.5rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            max-width: 700px;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .restart-btn {
+            background: #061689;
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 12px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 10px;
+        }
+
+        .restart-btn:hover {
+            background: #0d3cb8;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(6, 22, 137, 0.3);
+        }
+
+        /* УВЕДОМЛЕНИЯ */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 3000;
+            font-weight: bold;
+            animation: slideIn 0.3s ease;
+            max-width: 300px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        /* АДАПТИВНОСТЬ */
+        @media (max-width: 1000px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                height: auto;
+                min-height: calc(100vh - 40px);
+            }
+            
+            .left-panel {
+                flex-direction: row;
+                height: auto;
+            }
+            
+            .tasks-card, .progress-card {
+                flex: 1;
+                min-height: 280px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .left-panel {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .header p {
+                font-size: 1rem;
+            }
+            
+            .ending-image {
+                max-width: 400px;
+            }
+            
+            .ending-title {
+                font-size: 2.2rem;
+            }
+            
+            .ending-text {
+                font-size: 1.3rem;
+            }
+            
+            .restart-btn {
+                padding: 16px 40px;
+                font-size: 1.3rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 15px;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            .task-btn {
+                padding: 14px;
+                font-size: 1rem;
+            }
+            
+            .phone-screen {
+                width: 200px;
+                height: 400px;
+            }
+            
+            .modal {
+                padding: 20px 15px;
+                border-radius: 15px;
+            }
+            
+            .ending-image {
+                max-width: 300px;
+                border-width: 3px;
+            }
+            
+            .ending-title {
+                font-size: 1.8rem;
+                margin-bottom: 15px;
+            }
+            
+            .ending-text {
+                font-size: 1.1rem;
+                line-height: 1.5;
+                margin-bottom: 20px;
+                padding: 0 10px;
+            }
+            
+            .restart-btn {
+                padding: 14px 35px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Заголовок -->
+        <div class="header">
+            <h1>🎮 Новая история Вити Перестукина</h1>
+            <p>Витя остался после уроков. Помогите ему выполнить задания и побыстрее освободиться, чтобы уйти домой!</p>
+        </div>
+
+        <!-- Левая панель -->
+        <div class="left-panel">
+            <!-- Задания -->
+            <div class="card tasks-card">
+                <div class="card-title">📋 Задания</div>
+                <div class="task-buttons">
+                    <button class="task-btn" id="board-btn" onclick="openBoardGame()">
+                        🏫 Поработать у доски
+                    </button>
+                    <button class="task-btn" id="tablet-btn" onclick="openTabletLabirint()">
+                        📱 Поработать на планшете
+                    </button>
+                    <button class="task-btn" id="phone-btn" onclick="openTask('phone')">
+                        📱 Поиграть в телефоне
+                    </button>
+                    <button class="task-btn exit-btn" id="exit-btn" onclick="checkExit()">
+                        🚪 Выйти из класса
+                    </button>
+                </div>
+            </div>
+
+            <!-- Прогресс -->
+            <div class="card progress-card">
+                <div class="card-title">📊 Прогресс</div>
+                <div class="progress-items">
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span class="progress-label">Доска</span>
+                            <span class="progress-percent" id="board-progress-text">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="board-progress" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-text" id="board-status">Не начато</div>
+                    </div>
+                    
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span class="progress-label">Планшет</span>
+                            <span class="progress-percent" id="tablet-progress-text">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="tablet-progress" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-text" id="tablet-status">Не начато</div>
+                    </div>
+                    
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span class="progress-label">Телефон</span>
+                            <span class="progress-percent" id="phone-progress-text">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="phone-progress" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-text" id="phone-status">Не использован</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Основная игровая область -->
+        <div class="game-container">
+            <img id="main-image" class="main-image" src="images/1klass.jpeg" alt="Класс после уроков">
+            
+            <!-- Iframe для ПЕРВОЙ игры (Доска) -->
+            <iframe class="game-iframe" id="board-game-iframe" 
+                    allow="fullscreen" 
+                    sandbox="allow-scripts allow-same-origin allow-popups allow-forms">
+            </iframe>
+            
+            <!-- Iframe для ВТОРОЙ игры (Планшет) -->
+            <iframe class="game-iframe" id="tablet-game-iframe" 
+                    allow="fullscreen" 
+                    sandbox="allow-scripts allow-same-origin allow-popups allow-forms">
+            </iframe>
+
+            <!-- Область для телефона -->
+            <div class="game-area" id="phone-game-area">
+                <div class="phone-game">
+                    <div class="phone-screen">
+                        <div class="phone-content">
+                            <div style="font-size: 4rem;">🎮</div>
+                            <div>Уровень 1</div>
+                            <div>Счет: 2450</div>
+                            <div>Время: 02:30</div>
+                        </div>
+                    </div>
+                    
+                    <div class="phone-result" id="phone-result">
+                        <h3>⏰ Игра завершена!</h3>
+                        <p>Витя потратил <strong>15 минут</strong> на игру в телефоне.</p>
+                        <p>Время не вернуть!</p>
+                    </div>
+                    
+                    <div class="game-controls">
+                        <button class="control-btn" onclick="completePhoneGame()">
+                            ⏹️ Хватит играть
+                        </button>
+                        <button class="control-btn" onclick="closeGameArea()">
+                            ❌ Закрыть
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для концовок -->
+    <div class="modal-overlay" id="ending-modal">
+        <div class="modal">
+            <div class="ending-content">
+                <div class="ending-image">
+                    <img id="ending-img" src="images/5no.jpeg" alt="Концовка">
+                </div>
+                <h2 id="ending-title">Конец игры</h2>
+                <p id="ending-text"></p>
+                <button class="restart-btn" onclick="restartGame()">
+                    🔄 Начать заново
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Состояние игры
+        const gameState = {
+            boardTaskCompleted: false,
+            boardTaskProgress: 0,
+            tabletTaskCompleted: false,
+            tabletTaskProgress: 0,
+            playedPhone: false
+        };
+
+        // Изображения
+        const images = {
+            classroom: 'images/1klass.jpeg',
+            board: 'images/2doska.jpeg',
+            tablet: 'images/3planshet.jpeg',
+            phone: 'images/4telefon.jpeg'
+        };
+
+        // Концовки
+        const endings = {
+            bad: {
+                title: '😞 Недостаточно поработал!',
+                text: 'Появляется учительница: "Витя, ты даже не попытался сделать задания! Или вместо учебы играл в телефон! Завтра останешься снова!"',
+                image: 'images/5no.jpeg'
+            },
+            medium: {
+                title: '👍 Хорошо, но можно лучше!',
+                text: 'Учительница проверяет работу: "Витя, ты хорошо поработал над одним заданием! Молодец! Но нужно было выполнить оба задания, чтобы освободиться полностью. Завтра доделаешь второе."',
+                image: 'images/6half.jpeg'
+            },
+            good: {
+                title: '🎉 Отлично справился!',
+                text: 'Учительница с улыбкой: "Витя, ты отлично справился со всеми заданиями! Можешь идти домой, так держать! Завтра расскажешь всем, как нужно выполнять работу!"',
+                image: 'images/7yes.jpeg'
+            }
+        };
+
+        // Игры - РАЗНЫЕ ДЛЯ РАЗНЫХ ЗАДАНИЙ
+        const games = {
+            board: 'newyear_game.html',           // Первая игра (новогодние слова)
+            tablet: 'novogodni-labirint.html'     // Вторая игра (лабиринт с математикой)
+        };
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            loadGameState();
+            updateUI();
+            setupHoverEffects();
+            
+            // Обработчик сообщений от игр
+            window.addEventListener('message', handleMessageFromGame);
+            
+            // Блокируем скролл на уровне документа
+            blockGlobalScroll();
+        });
+
+        // Жесткая блокировка скролла
+        function blockGlobalScroll() {
+            document.body.style.overflow = 'hidden';
+            document.documentElement.style.overflow = 'hidden';
+            
+            // Блокируем колесико мыши
+            document.addEventListener('wheel', function(e) {
+                if (document.querySelector('.game-iframe.active')) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+            
+            // Блокируем тач-скролл
+            document.addEventListener('touchmove', function(e) {
+                if (document.querySelector('.game-iframe.active')) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+        }
+
+        // Наведение на кнопки
+        function setupHoverEffects() {
+            const boardBtn = document.getElementById('board-btn');
+            const tabletBtn = document.getElementById('tablet-btn');
+            const phoneBtn = document.getElementById('phone-btn');
+            const mainImage = document.getElementById('main-image');
+
+            boardBtn.addEventListener('mouseenter', () => {
+                if (!gameState.boardTaskCompleted) {
+                    mainImage.src = images.board;
+                }
+            });
+            
+            boardBtn.addEventListener('mouseleave', () => {
+                if (!document.getElementById('board-game-iframe').classList.contains('active')) {
+                    mainImage.src = images.classroom;
+                }
+            });
+
+            tabletBtn.addEventListener('mouseenter', () => {
+                if (!gameState.tabletTaskCompleted) {
+                    mainImage.src = images.tablet;
+                }
+            });
+            
+            tabletBtn.addEventListener('mouseleave', () => {
+                if (!document.getElementById('tablet-game-iframe').classList.contains('active')) {
+                    mainImage.src = images.classroom;
+                }
+            });
+
+            phoneBtn.addEventListener('mouseenter', () => mainImage.src = images.phone);
+            phoneBtn.addEventListener('mouseleave', () => {
+                if (!document.getElementById('phone-game-area').classList.contains('active')) {
+                    mainImage.src = images.classroom;
+                }
+            });
+        }
+
+        // Обработчик сообщений от игр
+        function handleMessageFromGame(event) {
+            if (event.data) {
+                switch (event.data.type) {
+                    case 'gameProgress':
+                        if (event.data.game === 'newyear') {
+                            updateBoardProgress(event.data.progress, event.data.completed);
+                        }
+                        if (event.data.game === 'labirint') {
+                            updateTabletProgress(event.data.progress, event.data.completed);
+                        }
+                        break;
+                        
+                    case 'gameCompleted':
+                        if (event.data.game === 'newyear' && event.data.result === 'win') {
+                            completeBoardGame();
+                        }
+                        if (event.data.game === 'labirint' && event.data.result === 'win') {
+                            completeTabletLabirint();
+                        }
+                        break;
+                        
+                    case 'closeGame':
+                        if (event.data.game === 'newyear') {
+                            closeBoardGame();
+                        }
+                        if (event.data.game === 'labirint') {
+                            closeTabletGame();
+                        }
+                        break;
+                }
+            }
+        }
+
+        // Обновление прогресса доски
+        function updateBoardProgress(progress, completed) {
+            gameState.boardTaskProgress = Math.min(progress, 100);
+            if (completed) {
+                gameState.boardTaskCompleted = true;
+                gameState.boardTaskProgress = 100;
+            }
+            updateProgress();
+            saveGameState();
+            updateUI();
+        }
+
+        // Обновление прогресса планшета
+        function updateTabletProgress(progress, completed) {
+            gameState.tabletTaskProgress = Math.min(progress, 100);
+            if (completed) {
+                gameState.tabletTaskCompleted = true;
+                gameState.tabletTaskProgress = 100;
+            }
+            updateProgress();
+            saveGameState();
+            updateUI();
+        }
+
+        // Завершение игры на доске
+        function completeBoardGame() {
+            gameState.boardTaskCompleted = true;
+            gameState.boardTaskProgress = 100;
+            saveGameState();
+            updateUI();
+        }
+
+        // Завершение игры на планшете
+        function completeTabletLabirint() {
+            gameState.tabletTaskCompleted = true;
+            gameState.tabletTaskProgress = 100;
+            saveGameState();
+            updateUI();
+        }
+
+        // ОТКРЫТИЕ ПЕРВОЙ ИГРЫ (Доска)
+        function openBoardGame() {
+            if (gameState.boardTaskCompleted) {
+                showNotification('✅ Это задание уже выполнено!');
+                return;
+            }
+            
+            // Скрываем все
+            document.getElementById('main-image').style.display = 'none';
+            document.querySelectorAll('.game-area').forEach(area => area.classList.remove('active'));
+            document.querySelectorAll('.game-iframe').forEach(iframe => iframe.classList.remove('active'));
+            
+            // Показываем ПЕРВУЮ игру
+            const iframe = document.getElementById('board-game-iframe');
+            iframe.src = games.board; // ПЕРВАЯ игра
+            iframe.classList.add('active');
+            
+            // Добавляем кнопку назад
+            addBackButton('board');
+        }
+
+        // ОТКРЫТИЕ ВТОРОЙ ИГРЫ (Планшет)
+        function openTabletLabirint() {
+            if (gameState.tabletTaskCompleted) {
+                showNotification('✅ Это задание уже выполнено!');
+                return;
+            }
+            
+            // Скрываем все
+            document.getElementById('main-image').style.display = 'none';
+            document.querySelectorAll('.game-area').forEach(area => area.classList.remove('active'));
+            document.querySelectorAll('.game-iframe').forEach(iframe => iframe.classList.remove('active'));
+            
+            // Показываем ВТОРУЮ игру
+            const iframe = document.getElementById('tablet-game-iframe');
+            iframe.src = games.tablet; // ВТОРАЯ игра
+            iframe.classList.add('active');
+            
+            // Добавляем кнопку назад
+            addBackButton('tablet');
+        }
+
+        // Открытие телефона
+        function openTask(type) {
+            if (type === 'phone' && gameState.playedPhone) {
+                showNotification('✅ Вы уже играли в телефоне!');
+                return;
+            }
+            
+            document.getElementById('main-image').style.display = 'none';
+            document.querySelectorAll('.game-iframe').forEach(iframe => iframe.classList.remove('active'));
+            
+            if (type === 'phone') {
+                document.getElementById('phone-game-area').classList.add('active');
+                addBackButton('phone');
+            }
+        }
+
+        // Закрытие игр
+        function closeBoardGame() {
+            const iframe = document.getElementById('board-game-iframe');
+            iframe.classList.remove('active');
+            iframe.src = '';
+            removeBackButton();
+            
+            document.getElementById('main-image').style.display = 'block';
+            document.getElementById('main-image').src = images.classroom;
+        }
+
+        function closeTabletGame() {
+            const iframe = document.getElementById('tablet-game-iframe');
+            iframe.classList.remove('active');
+            iframe.src = '';
+            removeBackButton();
+            
+            document.getElementById('main-image').style.display = 'block';
+            document.getElementById('main-image').src = images.classroom;
+        }
+
+        function closeGameArea() {
+            document.getElementById('main-image').style.display = 'block';
+            document.getElementById('main-image').src = images.classroom;
+            document.querySelectorAll('.game-area').forEach(area => area.classList.remove('active'));
+            removeBackButton();
+        }
+
+        // Кнопка "Назад"
+        function addBackButton(gameType) {
+            if (document.getElementById('back-btn')) return;
+            
+            const btn = document.createElement('button');
+            btn.className = 'back-btn';
+            btn.innerHTML = '← Назад в класс';
+            btn.id = 'back-btn';
+            
+            // Разные обработчики для разных игр
+            if (gameType === 'board') {
+                btn.onclick = closeBoardGame;
+            } else if (gameType === 'tablet') {
+                btn.onclick = closeTabletGame;
+            } else {
+                btn.onclick = closeGameArea;
+            }
+            
+            document.querySelector('.game-container').appendChild(btn);
+        }
+
+        function removeBackButton() {
+            const btn = document.getElementById('back-btn');
+            if (btn) btn.remove();
+        }
+
+        // Завершение телефона
+        function completePhoneGame() {
+            gameState.playedPhone = true;
+            saveGameState();
+            updateUI();
+            document.getElementById('phone-result').classList.add('show');
+            
+            const playBtn = document.querySelector('#phone-game-area .control-btn');
+            playBtn.textContent = '✅ Готово';
+            playBtn.disabled = true;
+        }
+
+        // Уведомления
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Сохранение/загрузка состояния
+        function loadGameState() {
+            const saved = sessionStorage.getItem('vityaGameState');
+            if (saved) {
+                try {
+                    Object.assign(gameState, JSON.parse(saved));
+                } catch (e) {
+                    console.error('Ошибка загрузки:', e);
+                }
+            }
+            updateUI();
+        }
+
+        function saveGameState() {
+            try {
+                sessionStorage.setItem('vityaGameState', JSON.stringify(gameState));
+            } catch (e) {
+                console.error('Ошибка сохранения:', e);
+            }
+        }
+
+        // Обновление UI
+        function updateUI() {
+            const boardBtn = document.getElementById('board-btn');
+            const tabletBtn = document.getElementById('tablet-btn');
+            const phoneBtn = document.getElementById('phone-btn');
+            
+            if (gameState.boardTaskCompleted) {
+                boardBtn.disabled = true;
+                boardBtn.classList.add('completed');
+                boardBtn.textContent = '✅ Доска выполнена!';
+            } else if (gameState.boardTaskProgress > 0) {
+                boardBtn.textContent = '🏫 Продолжить у доски';
+            }
+            
+            if (gameState.tabletTaskCompleted) {
+                tabletBtn.disabled = true;
+                tabletBtn.classList.add('completed');
+                tabletBtn.textContent = '✅ Планшет выполнен!';
+            } else if (gameState.tabletTaskProgress > 0) {
+                tabletBtn.textContent = '📱 Продолжить на планшете';
+            }
+
+            if (gameState.playedPhone) {
+                phoneBtn.disabled = true;
+                phoneBtn.classList.add('completed');
+                phoneBtn.textContent = '✅ Телефон использован';
+            }
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            // Доска
+            const boardProgress = gameState.boardTaskProgress;
+            document.getElementById('board-progress').style.width = boardProgress + '%';
+            document.getElementById('board-progress-text').textContent = boardProgress + '%';
+            document.getElementById('board-status').textContent = 
+                gameState.boardTaskCompleted ? 'Выполнено' : 
+                boardProgress > 0 ? 'В процессе' : 'Не начато';
+
+            // Планшет
+            const tabletProgress = gameState.tabletTaskProgress;
+            document.getElementById('tablet-progress').style.width = tabletProgress + '%';
+            document.getElementById('tablet-progress-text').textContent = tabletProgress + '%';
+            document.getElementById('tablet-status').textContent = 
+                gameState.tabletTaskCompleted ? 'Выполнено' : 
+                tabletProgress > 0 ? 'В процессе' : 'Не начато';
+
+            // Телефон
+            const phoneProgress = gameState.playedPhone ? 100 : 0;
+            document.getElementById('phone-progress').style.width = phoneProgress + '%';
+            document.getElementById('phone-progress-text').textContent = phoneProgress + '%';
+            document.getElementById('phone-status').textContent = 
+                gameState.playedPhone ? 'Играл' : 'Не использован';
+        }
+
+        // Проверка выхода
+        function checkExit() {
+            // Закрываем все игры
+            closeBoardGame();
+            closeTabletGame();
+            closeGameArea();
+            
+            let ending;
+            
+            const boardDone = gameState.boardTaskCompleted || gameState.boardTaskProgress === 100;
+            const tabletDone = gameState.tabletTaskCompleted || gameState.tabletTaskProgress === 100;
+            const phoneUsed = gameState.playedPhone;
+            
+            if (phoneUsed) {
+                ending = endings.bad;
+            }
+            else if (boardDone && tabletDone) {
+                ending = endings.good;
+            }
+            else if (boardDone || tabletDone) {
+                ending = endings.medium;
+            }
+            else if (gameState.boardTaskProgress > 0 || gameState.tabletTaskProgress > 0) {
+                ending = endings.medium;
+            }
+            else {
+                ending = endings.bad;
+            }
+
+            document.getElementById('ending-title').textContent = ending.title;
+            document.getElementById('ending-text').textContent = ending.text;
+            document.getElementById('ending-img').src = ending.image;
+            document.getElementById('ending-modal').style.display = 'flex';
+        }
+
+        // Перезапуск игры
+        function restartGame() {
+            // Сбрасываем состояние
+            gameState.boardTaskCompleted = false;
+            gameState.boardTaskProgress = 0;
+            gameState.tabletTaskCompleted = false;
+            gameState.tabletTaskProgress = 0;
+            gameState.playedPhone = false;
+            
+            // Очищаем хранилище
+            sessionStorage.removeItem('vityaGameState');
+            
+            // Скрываем модальное окно
+            document.getElementById('ending-modal').style.display = 'none';
+            
+            // Сбрасываем кнопки
+            const boardBtn = document.getElementById('board-btn');
+            const tabletBtn = document.getElementById('tablet-btn');
+            const phoneBtn = document.getElementById('phone-btn');
+            
+            boardBtn.disabled = false;
+            boardBtn.classList.remove('completed');
+            boardBtn.textContent = '🏫 Поработать у доски';
+            
+            tabletBtn.disabled = false;
+            tabletBtn.classList.remove('completed');
+            tabletBtn.textContent = '📱 Поработать на планшете';
+            
+            phoneBtn.disabled = false;
+            phoneBtn.classList.remove('completed');
+            phoneBtn.textContent = '📱 Поиграть в телефоне';
+            
+            // Сбрасываем прогресс
+            document.getElementById('board-progress').style.width = '0%';
+            document.getElementById('board-progress-text').textContent = '0%';
+            document.getElementById('board-status').textContent = 'Не начато';
+            
+            document.getElementById('tablet-progress').style.width = '0%';
+            document.getElementById('tablet-progress-text').textContent = '0%';
+            document.getElementById('tablet-status').textContent = 'Не начато';
+            
+            document.getElementById('phone-progress').style.width = '0%';
+            document.getElementById('phone-progress-text').textContent = '0%';
+            document.getElementById('phone-status').textContent = 'Не использован';
+            
+            // Восстанавливаем изображение класса
+            document.getElementById('main-image').style.display = 'block';
+            document.getElementById('main-image').src = images.classroom;
+            
+            // Сбрасываем телефон
+            document.getElementById('phone-result').classList.remove('show');
+            const playBtn = document.querySelector('#phone-game-area .control-btn');
+            if (playBtn) {
+                playBtn.textContent = '⏹️ Хватит играть';
+                playBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
